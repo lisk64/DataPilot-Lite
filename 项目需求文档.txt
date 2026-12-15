@@ -1,0 +1,699 @@
+# DataPilot Lite — 软件开发需求文档
+
+**Project Name:** DataPilot Lite  
+**Project Type:** Local Data Analysis Application  
+**Version:** 1.0  
+**Development Period:** 3 Days  
+**Primary Language:** Python  
+**Target Platform:** Windows Desktop  
+**Development Method:** AI-assisted Vibe Coding
+
+---
+
+# 1. 项目简介（Project Overview）
+
+## 1.1 项目背景
+
+DataPilot Lite 是一个基于 Python 开发的本地数据分析工具。
+
+用户可以上传 CSV 文件，将数据导入本地 SQLite 数据库，通过 SQL 查询数据，并利用图表展示分析结果。
+
+本项目旨在提供一个简单、轻量、易于使用的本地数据分析环境。
+
+## 1.2 项目目标
+
+本项目主要目标：
+
+1. 实现本地 CSV 文件上传。
+2. 实现 CSV 数据自动导入 SQLite。
+3. 提供 SQL 查询编辑器。
+4. 支持用户手动编写 SQL 查询语句。
+5. 展示 SQL 查询结果。
+6. 根据查询结果生成数据可视化图表。
+7. 提供基本的数据统计功能。
+
+## 1.3 项目限制
+
+本项目必须遵循以下限制：
+
+- 所有应用逻辑在本地运行。
+- 不需要云服务器。
+- 不需要在线数据库。
+- 不需要用户注册和登录。
+- 不需要 AI API。
+- 不需要 AI 自动生成 SQL。
+- 不需要 AI 数据分析。
+- 不需要复杂的前端框架。
+- 不需要复杂的 Agent 系统。
+- 不需要付费软件或付费开发服务。
+
+**重要：DeepSeek 仅用于辅助开发，不属于最终产品的一部分。**
+
+---
+
+# 2. 技术栈（Technology Stack）
+
+| Technology | Purpose |
+|---|---|
+| Python 3.11+ | Main programming language |
+| Streamlit | User interface |
+| SQLite | Local database |
+| Pandas | CSV processing and data handling |
+| Plotly | Data visualization |
+| Git | Version control |
+| GitHub | Source code hosting |
+
+建议使用以下 Python Libraries：
+
+- streamlit
+- pandas
+- plotly
+- pytest
+
+SQLite 使用 Python 内置的 sqlite3 模块，不需要单独安装。
+
+尽量减少第三方依赖。
+
+---
+
+# 3. 核心功能需求（Functional Requirements）
+
+## Module 1: CSV File Upload
+
+### 功能描述
+
+用户可以上传本地 CSV 文件。
+
+### 功能要求
+
+1. 提供 CSV 文件上传按钮。
+2. 支持 `.csv` 文件。
+3. 使用 Pandas 读取 CSV。
+4. 显示 CSV 文件的前几行数据。
+5. 显示数据行数和列数。
+6. 显示每列的数据类型。
+7. 提供将 CSV 导入 SQLite 的操作。
+
+### 输入
+
+用户上传的 CSV 文件。
+
+### 输出
+
+- CSV 数据预览。
+- 数据基本信息。
+- 导入数据库的结果提示。
+
+### 异常处理
+
+- 文件格式错误。
+- 文件为空。
+- CSV 编码问题。
+- CSV 文件读取失败。
+- 列名重复或不合法。
+
+---
+
+## Module 2: SQLite Database Management
+
+### 功能描述
+
+将上传的 CSV 数据存储在本地 SQLite 数据库中。
+
+### 功能要求
+
+1. 使用 SQLite 创建本地数据库。
+2. 数据库文件存放在项目的 `data/` 文件夹中。
+3. 支持将 CSV 数据导入数据库。
+4. 每个上传的数据集对应一个数据库表。
+5. 用户可以查看现有数据库表。
+6. 用户可以查看表的 Schema。
+7. 用户可以查看数据库表中的数据。
+
+### 数据库结构
+
+数据库表应根据上传的 CSV 文件动态创建。
+
+例如：
+
+CSV 文件：
+
+`sample_sales.csv`
+
+生成数据库表：
+
+`sales`
+
+示例字段：
+
+| Column | Type |
+|---|---|
+| id | INTEGER |
+| date | TEXT |
+| product | TEXT |
+| region | TEXT |
+| revenue | REAL |
+
+注意：
+
+- 不需要预先定义固定的数据表结构。
+- 应根据 CSV 文件动态识别列名。
+- 合理处理缺失值。
+- 避免不合法的 SQL 表名和列名。
+- 不要覆盖用户已有的数据，除非用户明确选择覆盖或使用新的表名。
+
+---
+
+## Module 3: SQL Query Editor
+
+### 功能描述
+
+提供一个 SQL 编辑区域，让用户可以手动输入 SQL 语句并查询本地数据库。
+
+### 功能要求
+
+1. 提供 SQL 输入框。
+2. 支持基本 SQL 查询。
+3. 提供 Execute Query 按钮。
+4. 使用 Python sqlite3 执行 SQL。
+5. 将查询结果显示为表格。
+6. 显示 SQL 执行状态。
+7. 显示查询错误信息。
+8. 显示查询结果的行数和列数。
+
+### 示例 SQL
+
+```sql
+SELECT * FROM sales LIMIT 10;
+```
+
+```sql
+SELECT region, SUM(revenue)
+FROM sales
+GROUP BY region;
+```
+
+```sql
+SELECT product, SUM(revenue) AS total_revenue
+FROM sales
+GROUP BY product
+ORDER BY total_revenue DESC;
+```
+
+### SQL 安全要求
+
+本项目仅提供只读查询功能。
+
+必须满足：
+
+1. 只允许 SELECT 查询。
+2. 可以考虑允许以 SELECT 开始的 WITH 查询。
+3. 禁止 INSERT。
+4. 禁止 UPDATE。
+5. 禁止 DELETE。
+6. 禁止 DROP。
+7. 禁止 ALTER。
+8. 禁止 CREATE。
+9. 禁止执行多条 SQL 语句。
+10. 数据库查询应使用只读连接或等效的只读保护机制。
+
+不能只依赖简单的字符串判断来实现 SQL 安全检查。
+
+优先采用简单、可靠的方案，不要为了 SQL 安全引入复杂的框架。
+
+---
+
+## Module 4: Query Results
+
+### 功能描述
+
+展示 SQL 查询产生的数据。
+
+### 功能要求
+
+1. 使用 Streamlit DataFrame 展示查询结果。
+2. 支持查看完整查询结果（必要时分页或限制显示行数）。
+3. 显示结果行数。
+4. 显示结果列数。
+5. 对空结果提供友好的提示。
+6. 对 SQL 错误提供清晰的错误信息。
+
+---
+
+## Module 5: Data Visualization
+
+### 功能描述
+
+使用 Plotly 对 SQL 查询结果进行简单的数据可视化。
+
+### 功能要求
+
+提供以下图表类型：
+
+1. Bar Chart（柱状图）
+2. Line Chart（折线图）
+3. Pie Chart（饼图）
+
+### 用户操作
+
+用户执行 SQL 查询后，可以选择：
+
+- 图表类型。
+- X 轴字段。
+- Y 轴字段。
+
+系统根据用户选择生成图表。
+
+### 限制
+
+不需要复杂的自动图表推荐算法。
+
+不需要 AI 自动选择图表。
+
+不需要复杂的交互式 BI 系统。
+
+---
+
+## Module 6: Basic Data Statistics
+
+### 功能描述
+
+展示上传数据集的基本统计信息。
+
+### 功能要求
+
+显示：
+
+- Total Rows
+- Total Columns
+- Missing Values
+- Numeric Columns
+- Basic Statistics
+
+对于数值列，可以展示：
+
+- Mean
+- Median
+- Minimum
+- Maximum
+- Standard Deviation
+
+使用 Pandas 实现即可。
+
+---
+
+# 4. 用户界面设计（UI Requirements）
+
+## 4.1 整体风格
+
+采用简洁、现代、易于操作的 Dashboard 风格。
+
+设计要求：
+
+- 简洁。
+- 清晰。
+- 不使用复杂动画。
+- 以功能为主。
+- 适合桌面浏览器。
+- 使用统一的颜色和字体。
+- 避免不必要的装饰。
+
+## 4.2 页面布局
+
+建议采用 Sidebar + Main Content 布局。
+
+### Sidebar
+
+包含：
+
+- Project Name: DataPilot Lite
+- Upload CSV
+- Available Tables
+- Database Information
+
+### Main Content
+
+建议分为三个主要区域：
+
+**区域 A：Data Overview**
+
+展示：
+
+- Total Rows
+- Total Columns
+- Missing Values
+- Data Preview
+
+**区域 B：SQL Query Editor**
+
+展示：
+
+- SQL 输入框
+- Execute Query 按钮
+- 查询结果
+- SQL 执行状态
+
+**区域 C：Data Visualization**
+
+展示：
+
+- 图表类型选择
+- X Axis 选择
+- Y Axis 选择
+- Plotly 图表
+
+---
+
+# 5. 项目文件结构（Project Structure）
+
+请采用模块化结构。
+
+```text
+DataPilot-Lite/
+│
+├── app.py
+│
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── backend/
+│   ├── database.py
+│   ├── data_loader.py
+│   └── query_executor.py
+│
+├── utils/
+│   ├── statistics.py
+│   └── visualization.py
+│
+├── data/
+│   └── .gitkeep
+│
+├── sample_data/
+│   └── sample_sales.csv
+│
+└── tests/
+    ├── test_database.py
+    └── test_query_executor.py
+```
+
+### 文件职责
+
+**app.py**
+
+Streamlit 主入口，负责页面布局和模块调用。
+
+**backend/database.py**
+
+负责：
+
+- 创建 SQLite 数据库。
+- 数据表创建。
+- CSV 数据导入。
+- 获取数据库 Schema。
+- 查询数据库表信息。
+
+**backend/data_loader.py**
+
+负责：
+
+- 读取 CSV。
+- 数据预览。
+- 数据格式处理。
+- 数据导入前的基本检查。
+
+**backend/query_executor.py**
+
+负责：
+
+- 接收 SQL 查询。
+- 验证 SQL 安全性。
+- 执行 SQL。
+- 返回查询结果。
+- 处理查询异常。
+
+**utils/statistics.py**
+
+负责：
+
+- 行列数量统计。
+- 缺失值统计。
+- 数值字段统计。
+
+**utils/visualization.py**
+
+负责：
+
+- 生成柱状图。
+- 生成折线图。
+- 生成饼图。
+
+**tests/**
+
+存放核心模块的测试。
+
+---
+
+# 6. 开发计划（3-Day Development Plan）
+
+开发时间控制在约 15–18 小时。
+
+## Day 1: Environment & Database
+
+目标：完成本地应用基础和数据库功能。
+
+Tasks:
+
+1. 创建项目文件夹。
+2. 创建 Python 虚拟环境。
+3. 安装必要依赖。
+4. 初始化 Git Repository。
+5. 创建 Streamlit 主页面。
+6. 实现 CSV 上传。
+7. 使用 Pandas 读取 CSV。
+8. 创建 SQLite 数据库。
+9. 将 CSV 数据导入 SQLite。
+10. 展示数据预览和 Schema。
+
+验收标准：
+
+- Streamlit 能够正常启动。
+- 用户可以上传 CSV。
+- CSV 可以成功导入 SQLite。
+- 用户可以查看数据库表。
+- 用户可以查看数据预览。
+
+## Day 2: SQL Query Engine
+
+目标：完成 SQL 查询功能。
+
+Tasks:
+
+1. 创建 SQL Query Editor。
+2. 实现 SQL 查询执行模块。
+3. 实现只读 SQL 安全检查。
+4. 展示查询结果。
+5. 处理 SQL 执行异常。
+6. 编写基础测试。
+
+验收标准：
+
+用户可以执行：
+
+```sql
+SELECT * FROM sales;
+```
+
+并且可以看到查询结果。
+
+非法 SQL 必须被拒绝。
+
+## Day 3: Visualization & Finalization
+
+目标：完善产品和项目交付。
+
+Tasks:
+
+1. 实现数据基本统计。
+2. 实现 Plotly 柱状图。
+3. 实现 Plotly 折线图。
+4. 实现 Plotly 饼图。
+5. 优化 Streamlit 页面。
+6. 测试不同 CSV 文件。
+7. 修复 Bug。
+8. 完善 README。
+9. 准备项目演示。
+
+验收标准：
+
+- 可以完成 CSV 上传。
+- 可以完成数据库导入。
+- 可以执行 SQL。
+- 可以展示查询结果。
+- 可以生成图表。
+- 可以正常启动和使用整个项目。
+
+---
+
+# 7. 非功能需求（Non-functional Requirements）
+
+## Performance
+
+- 适合普通个人电脑运行。
+- 不需要 GPU。
+- 不需要独立服务器。
+- 优先支持小型和中型 CSV 文件。
+- 对较大的查询结果进行显示限制，避免占用过多内存。
+
+## Reliability
+
+- 需要基本的异常处理。
+- 不允许因为一个错误 SQL 导致整个应用崩溃。
+- 数据导入失败时提供错误提示。
+- 保证用户已有数据库数据不会被意外删除。
+
+## Security
+
+- 数据库只允许只读查询。
+- 禁止危险 SQL 操作。
+- 不执行用户上传文件中的代码。
+- 不在 GitHub 上传本地数据库和私人数据。
+
+## Maintainability
+
+- 使用模块化结构。
+- 函数职责清晰。
+- 重要逻辑添加注释。
+- 避免重复代码。
+- 避免过度设计。
+
+---
+
+# 8. 开发约束（Important Instructions for DeepSeek）
+
+你将作为我的 Senior Python Developer 和 Vibe Coding Partner。
+
+请严格遵守以下规则：
+
+1. 不要一次性生成整个项目。
+2. 不要擅自增加本需求文档以外的功能。
+3. 不要引入 AI API 或 AI 功能。
+4. 不要引入 LangChain、LlamaIndex 或 Agent Framework。
+5. 不要使用 React、Vue 或其他复杂前端框架。
+6. 不要引入 Docker、云服务器或在线数据库。
+7. 不要过度设计项目架构。
+8. 优先使用 Python 标准库。
+9. 只有在必要时才增加第三方依赖。
+10. 每个模块开发完成后必须进行测试。
+11. 如果发现技术方案过于复杂，请优先提出更简单的替代方案。
+12. 如果某个功能无法在三天内完成，请优先保证核心功能。
+
+## Vibe Coding 工作方式
+
+请按照以下开发流程协助我：
+
+Step 1: 分析当前开发任务。
+
+Step 2: 解释需要创建或修改的文件。
+
+Step 3: 生成对应代码。
+
+Step 4: 解释重要代码逻辑。
+
+Step 5: 告诉我如何运行和测试。
+
+Step 6: 等待我反馈运行结果。
+
+Step 7: 根据反馈修复问题。
+
+不要在没有验证当前模块的情况下，直接进入下一个模块。
+
+如果遇到错误：
+
+- 首先分析错误原因。
+- 解释错误发生的位置。
+- 给出具体修复方法。
+- 避免不必要地重写整个项目。
+
+---
+
+# 9. 最终交付要求（Deliverables）
+
+项目完成后必须包含：
+
+1. 完整 Python 源代码。
+2. requirements.txt。
+3. README.md。
+4. 示例 CSV 文件。
+5. 基础测试代码。
+6. GitHub Repository。
+
+README 必须包含：
+
+- Project Introduction
+- Features
+- Technology Stack
+- Project Structure
+- Installation Guide
+- How to Run
+- Usage Examples
+- Screenshots
+
+## 项目启动方式
+
+用户应当能够通过以下命令启动应用：
+
+```bash
+pip install -r requirements.txt
+
+streamlit run app.py
+```
+
+浏览器访问：
+
+```text
+http://localhost:8501
+```
+
+不需要额外部署操作。
+
+---
+
+# 10. 项目成功标准（Definition of Done）
+
+只有满足以下条件，项目才算完成：
+
+- [ ] 应用能够在 Windows 本地运行。
+- [ ] 用户可以上传 CSV。
+- [ ] CSV 可以成功导入 SQLite。
+- [ ] 用户可以查看数据库 Schema。
+- [ ] 用户可以手动输入 SQL。
+- [ ] 用户可以执行只读 SQL 查询。
+- [ ] 查询结果能够正常展示。
+- [ ] 非法 SQL 能够被拒绝。
+- [ ] 可以生成至少三种类型的图表。
+- [ ] 可以展示基本数据统计。
+- [ ] 基本测试通过。
+- [ ] README 完整。
+- [ ] GitHub 仓库完整。
+
+---
+
+# 11. 给开发助手的最终指令
+
+请先完整阅读这份需求文档。
+
+目前不要生成代码。
+
+首先请完成以下任务：
+
+1. 分析项目需求。
+2. 判断当前技术栈是否适合三天开发。
+3. 检查是否存在不必要的复杂设计。
+4. 提出可能遇到的技术风险。
+5. 给出最简单可行的开发顺序。
+6. 制定 Day 1 的详细任务清单。
+
+在我确认开发计划之后，再开始编写代码。
+
+**最终目标：在三天内完成一个简单、稳定、可运行、可展示的本地数据分析应用。**

@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Virtual environments and local settings
+.venv/
+venv/
+.streamlit/secrets.toml
+.env
+
+# Editors
+.idea/
+.vscode/
+
+# Local databases and generated data exports
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+data/*.db-*
+data/*.csv
