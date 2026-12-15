@@ -21,6 +21,7 @@ from backend.query_executor import (
     QueryExecutor,
 )
 from utils.statistics import calculate_statistics, get_numeric_columns
+from utils.runtime import get_database_path
 from utils.visualization import (
     CHART_TYPE_LABELS,
     CHART_TYPES,
@@ -30,7 +31,7 @@ from utils.visualization import (
 
 
 PROJECT_ROOT = Path(__file__).resolve().parent
-DATABASE_PATH = PROJECT_ROOT / "data" / "datapilot.db"
+DATABASE_PATH = get_database_path(PROJECT_ROOT)
 PREVIEW_ROWS = 100
 
 

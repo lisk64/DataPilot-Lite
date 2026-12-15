@@ -1,6 +1,6 @@
 # DataPilot Lite
 
-一个使用 Python、Streamlit、Pandas、SQLite 和 Plotly 构建的本地数据分析应用。上传 CSV 后，可以在本机预览数据、导入 SQLite、执行只读 SQL、查看统计信息并生成图表。应用界面和操作提示均为中文。
+一个使用 Python、Streamlit、Pandas、SQLite 和 Plotly 构建的本地数据分析应用。上传 CSV 后，可以在本机预览数据、导入 SQLite、执行只读 SQL、查看统计信息并生成图表。应用界面和操作提示均为中文，也可以打包为单文件 Windows EXE，双击后自动打开可视化操作界面。
 
 ## Project Introduction
 
@@ -22,6 +22,8 @@ DataPilot Lite 适合在 Windows 个人电脑上进行轻量级本地数据分�
 - **查询结果**：显示执行状态、错误信息、结果行列数、耗时和数据表；最多加载前 1000 行，超出时明确提示截断。
 - **基础统计**：计算数值列的平均值、中位数、最小值、最大值和样本标准差。
 - **数据可视化**：根据查询结果生成 Plotly 柱状图、折线图或饼图，并可选择 X 轴和 Y 轴字段。
+- **Windows 可视化启动器**：EXE 启动后显示原生控制窗口和启动进度，自动打开默认浏览器；支持重新打开界面、查看日志和安全退出。
+- **持久化本地数据**：打包运行时数据库保存在 `%LOCALAPPDATA%\DataPilot Lite\data`，移动或更新 EXE 不会丢失已导入的数据。
 
 ## Technology Stack
 
@@ -34,8 +36,9 @@ DataPilot Lite 适合在 Windows 个人电脑上进行轻量级本地数据分�
 | SQLite | Python 内置 | 本地数据库与只读查询 |
 | pytest | 9.2.0 | 自动化测试 |
 | Git / GitHub | - | 版本控制与源码托管 |
+| PyInstaller | 6.22.3 | 构建 Windows 单文件 EXE，仅构建时需要 |
 
-核心依赖固定在 [`requirements.txt`](requirements.txt) 中。
+核心依赖固定在 [`requirements.txt`](requirements.txt) 中，打包依赖单独固定在 [`requirements-build.txt`](requirements-build.txt) 中。
 
 ## Project Structure
 
@@ -43,8 +46,14 @@ DataPilot Lite 适合在 Windows 个人电脑上进行轻量级本地数据分�
 DataPilot Lite/
 ├── app.py
 ├── requirements.txt
+├── requirements-build.txt
 ├── README.md
 ├── .gitignore
+├── launcher.py
+├── build.ps1
+├── datapilot.spec
+├── packaging/
+│   └── datapilot.ico
 ├── backend/
 │   ├── __init__.py
 │   ├── data_loader.py
@@ -52,6 +61,7 @@ DataPilot Lite/
 │   └── query_executor.py
 ├── utils/
 │   ├── __init__.py
+│   ├── runtime.py
 │   ├── statistics.py
 │   └── visualization.py
 ├── data/
@@ -66,6 +76,8 @@ DataPilot Lite/
     ├── test_data_loader.py
     ├── test_database.py
     ├── test_query_executor.py
+    ├── test_launcher.py
+    ├── test_runtime.py
     ├── test_statistics.py
     └── test_visualization.py
 ```
@@ -93,6 +105,32 @@ python -m venv .venv
 
 ## How to Run
 
+### 一键运行 EXE
+
+直接双击：
+
+```text
+dist\DataPilot Lite.exe
+```
+
+不需要预先安装 Python，也不需要手动运行命令。程序会：
+
+1. 显示 DataPilot Lite 原生启动窗口和启动进度。
+2. 在本机 `127.0.0.1` 的随机可用端口启动只读安全的本地服务。
+3. 服务就绪后自动打开默认浏览器，显示中文可视化操作界面。
+4. 点击“打开界面”可再次打开浏览器；点击“退出”或关闭启动窗口会停止全部后台进程。
+
+EXE 运行时保存的数据与源码运行分开：
+
+```text
+%LOCALAPPDATA%\DataPilot Lite\data\datapilot.db
+%LOCALAPPDATA%\DataPilot Lite\logs\launcher.log
+```
+
+首次启动单文件 EXE 时，Windows 需要先解压内置依赖，可能需要等待几秒。当前 EXE 是本地构建且未进行商业代码签名，Windows 可能显示“未知发布者”；请仅在确认文件来源可信时运行。可通过构建脚本输出的 SHA256 校验文件。
+
+### 从源码运行
+
 在项目根目录直接运行：
 
 ```powershell
@@ -113,6 +151,17 @@ streamlit run app.py
 ```
 
 退出应用时在终端按 `Ctrl+C`。
+
+### 重新构建 EXE
+
+仅构建环境需要安装 PyInstaller：
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r requirements-build.txt
+powershell -ExecutionPolicy Bypass -File .\build.ps1 -Clean
+```
+
+`-ExecutionPolicy Bypass` 只对本次构建进程生效，不会修改 Windows 的长期执行策略。构建结果位于 `dist\DataPilot Lite.exe`，脚本会显示文件大小和 SHA256。`build/` 与 `dist/` 是生成文件，已排除在 Git 源码提交之外。
 
 ## Usage Examples
 
@@ -196,14 +245,18 @@ PRAGMA query_only = OFF;
 .\.venv\Scripts\python.exe -m pytest -q
 ```
 
-当前 pytest 共 97 项测试，覆盖：
+当前 pytest 共 107 项测试，覆盖：
 
 - CSV 编码、列名规范化、缺失值与异常文件。
 - SQLite 导入、Schema、预览、重名保护和事务回滚。
 - 只读 SQL 白名单、绕过尝试、多语句拒绝、结果截断和数据库文件不变性。
 - 数据统计、图表生成、非法图表输入及同列作为 X/Y 轴。
+- 启动器端口选择、健康检查、源码/打包模式进程命令和工作进程环境。
+- 源码运行与打包运行的数据目录切换，以及本地持久化数据库路径。
 
 另外使用 Streamlit `AppTest` 和真实无头 Edge 验证了上传、导入、查询、结果持久化、空结果、截断、三种图表交互以及中文界面截图流程。
+
+当前 `dist\DataPilot Lite.exe` 还通过了真实打包运行验收：原生窗口成功显示、本地服务健康检查通过、上传/导入/SQL/中文图表完整执行、数据库写入 `%LOCALAPPDATA%`，并且关闭窗口后全部 EXE 进程及监听端口被清理。
 
 ## Security and Privacy
 
@@ -223,3 +276,4 @@ PRAGMA query_only = OFF;
 - 查询结果最多展示前 1000 行，完整大结果应在 SQL 中使用筛选、排序或 `LIMIT`。
 - 图表直接使用查询结果，不自动执行额外聚合或智能图表推荐。
 - 仅支持单表数据集导入，不提供账号、云端协作或 AI 分析。
+- EXE 当前未进行代码签名，首次启动可能需要数秒解压；杀毒软件可能对自解压单文件程序进行额外扫描。
